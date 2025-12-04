@@ -24,19 +24,19 @@ useHead({
   },
 })
 
-const title = 'Nuxt Shadcn-Vue TailwindCSS 4 - Dashboard Template'
-const description = 'This dashboard, built with Nuxt, Shadcn Vue, and TailwindCSS. It includes a dark mode toggle and is optimized for performance and data efficiency.'
+const title = 'Grow Learning - Dashboard Superviseur'
+const description = 'Tableau de bord pour les Professeurs, Parents et Tuteurs. Suivez la progression de vos élèves et intervenez pédagogiquement avec Grow Learning.'
 
 useSeoMeta({
   title,
   description,
   ogTitle: title,
   ogDescription: description,
-  ogUrl: 'https://dashboard.dianprata.com',
-  ogImage: 'https://nuxt-shadcn-dashboard.vercel.app/social-card.png',
+  ogUrl: 'https://grow-learning.com',
+  ogImage: '/social-card.png',
   twitterTitle: title,
   twitterDescription: description,
-  twitterImage: 'https://nuxt-shadcn-dashboard.vercel.app/social-card.png',
+  twitterImage: '/social-card.png',
   twitterCard: 'summary_large_image',
 })
 

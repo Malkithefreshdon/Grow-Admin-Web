@@ -1,0 +1,69 @@
+/* Grow Learning Theme - Custom Violet #6D4BFF */
+.color-grow {
+  --grow-primary: oklch(0.55 0.25 280);
+  --grow-primary-light: oklch(0.88 0.08 280);
+  --grow-success: oklch(0.72 0.19 142);
+  --grow-warning: oklch(0.8 0.18 80);
+  --grow-danger: oklch(0.63 0.24 25);
+  
+  --primary: var(--grow-primary);
+  --primary-foreground: oklch(1 0 0);
+  --ring: var(--grow-primary-light);
+  --vis-primary-color: var(--primary);
+  --chart-1: var(--grow-primary-light);
+  --chart-2: var(--grow-primary);
+  --chart-3: oklch(0.5 0.22 280);
+  --chart-4: oklch(0.45 0.2 280);
+  --chart-5: oklch(0.4 0.18 280);
+  --sidebar-primary: var(--grow-primary);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-ring: var(--grow-primary-light);
+
+  @variant dark {
+    --primary: oklch(0.6 0.22 280);
+    --primary-foreground: oklch(1 0 0);
+    --ring: oklch(0.35 0.15 280);
+    --sidebar-primary: oklch(0.6 0.22 280);
+    --sidebar-primary-foreground: oklch(1 0 0);
+    --sidebar-ring: oklch(0.35 0.15 280);
+  }
+}
+
+/* Competency status colors for Grow Learning */
+.grow-status-mastered {
+  --status-color: oklch(0.72 0.19 142);
+  background-color: oklch(0.72 0.19 142 / 15%);
+  color: oklch(0.5 0.15 142);
+}
+
+.grow-status-in-progress {
+  --status-color: oklch(0.8 0.18 80);
+  background-color: oklch(0.8 0.18 80 / 15%);
+  color: oklch(0.55 0.14 80);
+}
+
+.grow-status-weak {
+  --status-color: oklch(0.63 0.24 25);
+  background-color: oklch(0.63 0.24 25 / 15%);
+  color: oklch(0.5 0.2 25);
+}
+
+.grow-status-not-started {
+  --status-color: oklch(0.7 0 0);
+  background-color: oklch(0.7 0 0 / 10%);
+  color: oklch(0.5 0 0);
+}
+
+/* Grow Learning Progress Bar */
+.grow-progress {
+  background: linear-gradient(90deg, var(--grow-primary-light), var(--grow-primary));
+}
+
+/* Grow Learning Cards with subtle gradient */
+.grow-card-gradient {
+  background: linear-gradient(135deg, oklch(1 0 0), oklch(0.98 0.02 280));
+}
+
+.dark .grow-card-gradient {
+  background: linear-gradient(135deg, oklch(0.2 0 0), oklch(0.22 0.02 280));
+}
