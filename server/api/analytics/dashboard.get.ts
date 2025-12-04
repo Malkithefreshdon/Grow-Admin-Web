@@ -1,30 +1,66 @@
-import { mockDashboardMetrics, mockProgressionData } from '~/server/utils/mockData'
+/**
+ * Dashboard Analytics API
+ * Returns dashboard metrics and progression data
+ */
+
+import {
+    mockDashboardMetrics,
+    mockProgressionData,
+    simulateDelay
+} from '~/server/utils/mockData'
 
 export default defineEventHandler(async (event) => {
-    const query = getQuery(event)
-    const period = query.period || '30d'
+    await simulateDelay(350)
 
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 400))
+    try {
+        const query = getQuery(event)
+        const period = (query.period as string) || '30d'
 
-    // Return different data based on period (simulated)
-    let progression = mockProgressionData
-    if (period === '7d') {
-        progression = mockProgressionData.slice(-2)
-    } else if (period === '90d') {
-        // Extend with more historical data for 90d view
-        progression = [
-            { date: '2024-09-01', value: 25, label: 'Sep 1' },
-            { date: '2024-09-15', value: 30, label: 'Sep 15' },
-            { date: '2024-10-01', value: 35, label: 'Oct 1' },
-            { date: '2024-10-15', value: 40, label: 'Oct 15' },
-            ...mockProgressionData,
-        ]
-    }
+        // Validate period
+        const validPeriods = ['7d', '30d', '90d', '1y']
+        if (!validPeriods.includes(period)) {
+            throw createError({
+                statusCode: 400,
+                statusMessage: 'Période invalide',
+            })
+        }
 
-    return {
-        metrics: mockDashboardMetrics,
-        progression,
-        period,
+        // Adjust metrics based on period (mock)
+        const periodMultiplier = period === '7d' ? 0.3 : period === '90d' ? 2.5 : period === '1y' ? 10 : 1
+
+        const metrics = {
+            ...mockDashboardMetrics,
+            lessonsCompleted: Math.round(mockDashboardMetrics.lessonsCompleted * periodMultiplier),
+        }
+
+        // Filter progression data based on period
+        let progressionData = [...mockProgressionData]
+        if (period === '7d') {
+            progressionData = progressionData.slice(-2)
+        } else if (period === '90d') {
+            // Add more data points for longer periods
+            progressionData = [
+                { date: '2024-09-15', value: 35 },
+                { date: '2024-10-01', value: 42 },
+                { date: '2024-10-15', value: 48 },
+                ...mockProgressionData
+            ]
+        }
+
+        return {
+            success: true,
+            metrics,
+            progression: progressionData,
+            period,
+        }
+    } catch (error: any) {
+        if (error.statusCode) {
+            throw error
+        }
+
+        throw createError({
+            statusCode: 500,
+            statusMessage: 'Erreur lors du chargement des statistiques',
+        })
     }
 })

@@ -1,31 +1,55 @@
-import { mockWorkspaces, mockStudents } from '~/server/utils/mockData'
+/**
+ * Workspace Detail API
+ * Returns a specific workspace with its students
+ */
+
+import {
+    getWorkspaceById,
+    getStudentsForWorkspace,
+    simulateDelay
+} from '~/server/utils/mockData'
 
 export default defineEventHandler(async (event) => {
-    const id = getRouterParam(event, 'id')
+    await simulateDelay(300)
 
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 300))
+    try {
+        const id = getRouterParam(event, 'id')
 
-    const workspace = mockWorkspaces.find(ws => ws.id === id)
+        if (!id) {
+            throw createError({
+                statusCode: 400,
+                statusMessage: 'ID de workspace requis',
+            })
+        }
 
-    if (!workspace) {
+        const workspace = getWorkspaceById(id)
+
+        if (!workspace) {
+            throw createError({
+                statusCode: 404,
+                statusMessage: 'Espace introuvable',
+            })
+        }
+
+        const students = getStudentsForWorkspace(id)
+
+        return {
+            success: true,
+            workspace,
+            students: students.map(student => ({
+                ...student,
+                // Ensure consistent data format
+                lastActivity: student.lastActivity || null,
+            })),
+        }
+    } catch (error: any) {
+        if (error.statusCode) {
+            throw error
+        }
+
         throw createError({
-            statusCode: 404,
-            message: 'Workspace non trouvé',
+            statusCode: 500,
+            statusMessage: 'Erreur lors du chargement de l\'espace',
         })
-    }
-
-    // Filter students based on workspace type
-    // For demo, return different subsets based on workspace
-    let students = mockStudents
-    if (id === 'ws-2') {
-        // Soutien Léo - only one student
-        students = mockStudents.filter(s => s.id === 'st-1')
-    }
-
-    return {
-        workspace,
-        students,
-        total: students.length,
     }
 })

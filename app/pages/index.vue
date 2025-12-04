@@ -21,226 +21,221 @@ const metrics = computed(() => analyticsData.value?.metrics || {
   trends: { students: 0, progress: 0, lessons: 0, weaknesses: 0 },
 })
 
-const progressionData = computed(() => analyticsData.value?.progression || [])
-
 const timeRange = ref('30d')
-const isDesktop = useMediaQuery('(min-width: 768px)')
-
-watch(isDesktop, () => {
-  timeRange.value = isDesktop.value ? '30d' : '7d'
-}, { immediate: true })
 
 // Restore workspace on mount
 onMounted(() => {
   restoreWorkspace()
 })
+
+// Format trend for display
+const formatTrend = (value: number) => {
+  const prefix = value >= 0 ? '+' : ''
+  return `${prefix}${value}%`
+}
 </script>
 
 <template>
-  <div class="w-full flex flex-col gap-4">
-    <div class="flex flex-wrap items-center justify-between gap-2">
+  <div class="w-full flex flex-col gap-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
-        <h2 class="text-2xl font-bold tracking-tight">
+        <h1 class="text-2xl font-semibold tracking-tight text-foreground">
           Tableau de bord
-        </h2>
-        <p v-if="currentWorkspace" class="text-sm text-muted-foreground">
-          {{ currentWorkspace.name }}
+        </h1>
+        <p class="text-sm text-muted-foreground mt-1">
+          <template v-if="currentWorkspace">
+            {{ currentWorkspace.name }} • {{ currentWorkspace.studentCount }} élève{{ currentWorkspace.studentCount > 1 ? 's' : '' }}
+          </template>
+          <template v-else>
+            Sélectionnez un workspace pour commencer
+          </template>
         </p>
       </div>
-      <div class="flex items-center space-x-2">
-        <BaseDateRangePicker />
-        <Button variant="outline">
-          <Icon name="i-lucide-download" class="mr-2 h-4 w-4" />
+      <div class="flex items-center gap-3">
+        <Select v-model="timeRange">
+          <SelectTrigger class="w-[140px]">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="7d">7 derniers jours</SelectItem>
+            <SelectItem value="30d">30 derniers jours</SelectItem>
+            <SelectItem value="90d">3 derniers mois</SelectItem>
+          </SelectContent>
+        </Select>
+        <Button variant="outline" size="sm">
+          <Icon name="i-lucide-download" class="h-4 w-4 mr-2" />
           Exporter
         </Button>
       </div>
     </div>
 
-    <main class="@container/main flex flex-1 flex-col gap-4 md:gap-6">
-      <!-- Key Metrics Cards -->
-      <div class="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
-        <!-- Active Students -->
-        <Card class="@container/card grow-card-gradient">
-          <CardHeader>
-            <CardDescription class="flex items-center gap-2">
-              <Users class="h-4 w-4" />
-              Élèves actifs
-            </CardDescription>
-            <CardTitle class="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-              <Skeleton v-if="pending" class="h-9 w-16" />
-              <NumberFlow v-else :value="metrics.activeStudents" />
-            </CardTitle>
-            <CardAction>
-              <Badge variant="outline" :class="metrics.trends.students >= 0 ? 'text-green-600' : 'text-red-600'">
-                <TrendingUp v-if="metrics.trends.students >= 0" class="h-3 w-3 mr-1" />
-                <TrendingDown v-else class="h-3 w-3 mr-1" />
-                {{ metrics.trends.students >= 0 ? '+' : '' }}{{ metrics.trends.students }}%
-              </Badge>
-            </CardAction>
-          </CardHeader>
-          <CardFooter class="flex-col items-start gap-1.5 text-sm">
-            <div class="line-clamp-1 flex gap-2 font-medium">
-              Sur les 30 derniers jours
+    <!-- Metrics Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Active Students -->
+      <Card>
+        <CardContent class="pt-6">
+          <div class="flex items-center justify-between">
+            <div class="p-2 rounded-lg bg-primary/10">
+              <Users class="h-5 w-5 text-primary" />
             </div>
-          </CardFooter>
-        </Card>
-
-        <!-- Average Progress -->
-        <Card class="@container/card grow-card-gradient">
-          <CardHeader>
-            <CardDescription class="flex items-center gap-2">
-              <GraduationCap class="h-4 w-4" />
-              Progression moyenne
-            </CardDescription>
-            <CardTitle class="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-              <Skeleton v-if="pending" class="h-9 w-20" />
-              <NumberFlow v-else :value="metrics.averageProgress" suffix="%" />
-            </CardTitle>
-            <CardAction>
-              <Badge variant="outline" class="text-green-600">
-                <TrendingUp class="h-3 w-3 mr-1" />
-                +{{ metrics.trends.progress }}%
-              </Badge>
-            </CardAction>
-          </CardHeader>
-          <CardFooter class="flex-col items-start gap-1.5 text-sm">
-            <div class="line-clamp-1 flex gap-2 font-medium text-green-600">
-              En bonne progression <TrendingUp class="size-4" />
-            </div>
-          </CardFooter>
-        </Card>
-
-        <!-- Lessons Completed -->
-        <Card class="@container/card grow-card-gradient">
-          <CardHeader>
-            <CardDescription class="flex items-center gap-2">
-              <BookOpen class="h-4 w-4" />
-              Leçons complétées
-            </CardDescription>
-            <CardTitle class="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-              <Skeleton v-if="pending" class="h-9 w-16" />
-              <NumberFlow v-else :value="metrics.lessonsCompleted" />
-            </CardTitle>
-            <CardAction>
-              <Badge variant="outline" class="text-green-600">
-                <TrendingUp class="h-3 w-3 mr-1" />
-                +{{ metrics.trends.lessons }}%
-              </Badge>
-            </CardAction>
-          </CardHeader>
-          <CardFooter class="flex-col items-start gap-1.5 text-sm">
-            <div class="line-clamp-1 flex gap-2 font-medium">
-              Cette semaine
-            </div>
-          </CardFooter>
-        </Card>
-
-        <!-- Weaknesses Detected -->
-        <Card class="@container/card grow-card-gradient">
-          <CardHeader>
-            <CardDescription class="flex items-center gap-2">
-              <AlertTriangle class="h-4 w-4" />
-              Lacunes détectées
-            </CardDescription>
-            <CardTitle class="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-              <Skeleton v-if="pending" class="h-9 w-12" />
-              <NumberFlow v-else :value="metrics.weaknessesDetected" />
-            </CardTitle>
-            <CardAction>
-              <Badge variant="outline" :class="metrics.trends.weaknesses <= 0 ? 'text-green-600' : 'text-red-600'">
-                <TrendingDown v-if="metrics.trends.weaknesses <= 0" class="h-3 w-3 mr-1" />
-                <TrendingUp v-else class="h-3 w-3 mr-1" />
-                {{ metrics.trends.weaknesses }}%
-              </Badge>
-            </CardAction>
-          </CardHeader>
-          <CardFooter class="flex-col items-start gap-1.5 text-sm">
-            <NuxtLink to="/analytics/weaknesses" class="line-clamp-1 flex gap-2 font-medium text-primary hover:underline">
-              Voir le rapport détaillé
-            </NuxtLink>
-          </CardFooter>
-        </Card>
-      </div>
-
-      <!-- Progression Chart -->
-      <Card class="@container/card">
-        <CardHeader>
-          <CardTitle>Progression du groupe</CardTitle>
-          <CardDescription>
-            <span class="hidden @[540px]/card:block">
-              Évolution de la progression moyenne sur la période
-            </span>
-            <span class="@[540px]/card:hidden">Progression</span>
-          </CardDescription>
-          <CardAction>
-            <ToggleGroup
-              v-model="timeRange"
-              type="single"
-              variant="outline"
-              class="hidden *:data-[slot=toggle-group-item]:!px-4 @[767px]/card:flex"
+            <Badge 
+              variant="outline" 
+              :class="metrics.trends.students >= 0 ? 'text-green-600 border-green-200' : 'text-red-600 border-red-200'"
             >
-              <ToggleGroupItem value="90d">3 mois</ToggleGroupItem>
-              <ToggleGroupItem value="30d">30 jours</ToggleGroupItem>
-              <ToggleGroupItem value="7d">7 jours</ToggleGroupItem>
-            </ToggleGroup>
-            <Select v-model="timeRange">
-              <SelectTrigger
-                class="flex w-40 @[767px]/card:hidden"
-                size="sm"
-              >
-                <SelectValue placeholder="Période" />
-              </SelectTrigger>
-              <SelectContent class="rounded-xl">
-                <SelectItem value="90d" class="rounded-lg">3 mois</SelectItem>
-                <SelectItem value="30d" class="rounded-lg">30 jours</SelectItem>
-                <SelectItem value="7d" class="rounded-lg">7 jours</SelectItem>
-              </SelectContent>
-            </Select>
-          </CardAction>
-        </CardHeader>
-        <CardContent>
-          <DashboardTotalVisitors :time-range="timeRange" />
+              {{ formatTrend(metrics.trends.students) }}
+            </Badge>
+          </div>
+          <div class="mt-4">
+            <Skeleton v-if="pending" class="h-8 w-16" />
+            <p v-else class="text-3xl font-semibold tabular-nums">
+              <NumberFlow :value="metrics.activeStudents" />
+            </p>
+            <p class="text-sm text-muted-foreground mt-1">Élèves actifs</p>
+          </div>
         </CardContent>
       </Card>
 
-      <!-- Quick Actions -->
-      <div class="grid grid-cols-1 gap-4 @xl/main:grid-cols-3">
-        <Card class="cursor-pointer hover:border-primary transition-colors" @click="$router.push('/lessons')">
-          <CardHeader>
-            <CardTitle class="flex items-center gap-2 text-lg">
-              <BookOpen class="h-5 w-5 text-primary" />
-              Assigner une leçon
-            </CardTitle>
-            <CardDescription>
-              Recommandez des leçons adaptées aux besoins des élèves
-            </CardDescription>
-          </CardHeader>
-        </Card>
+      <!-- Average Progress -->
+      <Card>
+        <CardContent class="pt-6">
+          <div class="flex items-center justify-between">
+            <div class="p-2 rounded-lg bg-green-500/10">
+              <GraduationCap class="h-5 w-5 text-green-600" />
+            </div>
+            <Badge variant="outline" class="text-green-600 border-green-200">
+              {{ formatTrend(metrics.trends.progress) }}
+            </Badge>
+          </div>
+          <div class="mt-4">
+            <Skeleton v-if="pending" class="h-8 w-20" />
+            <p v-else class="text-3xl font-semibold tabular-nums">
+              <NumberFlow :value="metrics.averageProgress" suffix="%" />
+            </p>
+            <p class="text-sm text-muted-foreground mt-1">Progression moyenne</p>
+          </div>
+        </CardContent>
+      </Card>
 
-        <Card class="cursor-pointer hover:border-primary transition-colors" @click="$router.push('/analytics/weaknesses')">
-          <CardHeader>
-            <CardTitle class="flex items-center gap-2 text-lg">
-              <AlertTriangle class="h-5 w-5 text-orange-500" />
-              Rapport de faiblesses
-            </CardTitle>
-            <CardDescription>
-              Identifiez les lacunes et intervenez rapidement
-            </CardDescription>
-          </CardHeader>
-        </Card>
+      <!-- Lessons Completed -->
+      <Card>
+        <CardContent class="pt-6">
+          <div class="flex items-center justify-between">
+            <div class="p-2 rounded-lg bg-blue-500/10">
+              <BookOpen class="h-5 w-5 text-blue-600" />
+            </div>
+            <Badge variant="outline" class="text-green-600 border-green-200">
+              {{ formatTrend(metrics.trends.lessons) }}
+            </Badge>
+          </div>
+          <div class="mt-4">
+            <Skeleton v-if="pending" class="h-8 w-16" />
+            <p v-else class="text-3xl font-semibold tabular-nums">
+              <NumberFlow :value="metrics.lessonsCompleted" />
+            </p>
+            <p class="text-sm text-muted-foreground mt-1">Leçons terminées</p>
+          </div>
+        </CardContent>
+      </Card>
 
-        <Card class="cursor-pointer hover:border-primary transition-colors" @click="$router.push('/invite')">
-          <CardHeader>
-            <CardTitle class="flex items-center gap-2 text-lg">
-              <Users class="h-5 w-5 text-green-500" />
-              Inviter un élève
-            </CardTitle>
-            <CardDescription>
-              Ajoutez un nouvel élève à votre workspace
-            </CardDescription>
-          </CardHeader>
-        </Card>
+      <!-- Weaknesses -->
+      <Card>
+        <CardContent class="pt-6">
+          <div class="flex items-center justify-between">
+            <div class="p-2 rounded-lg bg-orange-500/10">
+              <AlertTriangle class="h-5 w-5 text-orange-600" />
+            </div>
+            <Badge 
+              variant="outline" 
+              :class="metrics.trends.weaknesses <= 0 ? 'text-green-600 border-green-200' : 'text-orange-600 border-orange-200'"
+            >
+              {{ formatTrend(metrics.trends.weaknesses) }}
+            </Badge>
+          </div>
+          <div class="mt-4">
+            <Skeleton v-if="pending" class="h-8 w-12" />
+            <p v-else class="text-3xl font-semibold tabular-nums">
+              <NumberFlow :value="metrics.weaknessesDetected" />
+            </p>
+            <p class="text-sm text-muted-foreground mt-1">Lacunes détectées</p>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+
+    <!-- Chart Section -->
+    <Card>
+      <CardHeader class="pb-2">
+        <div class="flex items-center justify-between">
+          <div>
+            <CardTitle class="text-lg font-medium">Évolution de la progression</CardTitle>
+            <CardDescription>Progression moyenne du groupe sur la période sélectionnée</CardDescription>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <DashboardTotalVisitors :time-range="timeRange" />
+      </CardContent>
+    </Card>
+
+    <!-- Quick Actions -->
+    <div>
+      <h2 class="text-lg font-medium mb-4">Actions rapides</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <NuxtLink to="/lessons">
+          <Card class="h-full hover:border-primary/50 transition-colors cursor-pointer">
+            <CardContent class="pt-6">
+              <div class="flex items-start gap-4">
+                <div class="p-3 rounded-lg bg-primary/10">
+                  <BookOpen class="h-6 w-6 text-primary" />
+                </div>
+                <div>
+                  <h3 class="font-medium">Assigner une leçon</h3>
+                  <p class="text-sm text-muted-foreground mt-1">
+                    Recommandez du contenu adapté aux besoins de vos élèves
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </NuxtLink>
+
+        <NuxtLink to="/analytics/weaknesses">
+          <Card class="h-full hover:border-orange-500/50 transition-colors cursor-pointer">
+            <CardContent class="pt-6">
+              <div class="flex items-start gap-4">
+                <div class="p-3 rounded-lg bg-orange-500/10">
+                  <AlertTriangle class="h-6 w-6 text-orange-600" />
+                </div>
+                <div>
+                  <h3 class="font-medium">Voir les lacunes</h3>
+                  <p class="text-sm text-muted-foreground mt-1">
+                    Identifiez les difficultés et intervenez rapidement
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </NuxtLink>
+
+        <NuxtLink to="/invite">
+          <Card class="h-full hover:border-green-500/50 transition-colors cursor-pointer">
+            <CardContent class="pt-6">
+              <div class="flex items-start gap-4">
+                <div class="p-3 rounded-lg bg-green-500/10">
+                  <Users class="h-6 w-6 text-green-600" />
+                </div>
+                <div>
+                  <h3 class="font-medium">Ajouter un élève</h3>
+                  <p class="text-sm text-muted-foreground mt-1">
+                    Invitez un nouvel élève à rejoindre votre espace
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </NuxtLink>
       </div>
-    </main>
+    </div>
   </div>
 </template>

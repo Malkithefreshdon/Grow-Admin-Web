@@ -1,69 +1,118 @@
-/* Grow Learning Theme - Custom Violet #6D4BFF */
+/* Grow Learning Theme - Professional Violet #6D4BFF */
+/* Designed for adult users (30-60 years) - sober and elegant */
+
 .color-grow {
-  --grow-primary: oklch(0.55 0.25 280);
-  --grow-primary-light: oklch(0.88 0.08 280);
-  --grow-success: oklch(0.72 0.19 142);
-  --grow-warning: oklch(0.8 0.18 80);
-  --grow-danger: oklch(0.63 0.24 25);
-  
+  /* Primary violet palette */
+  --grow-primary: oklch(0.50 0.20 280);
+  --grow-primary-light: oklch(0.92 0.04 280);
+  --grow-primary-dark: oklch(0.40 0.18 280);
+
+  /* Status colors - subtle and professional */
+  --grow-success: oklch(0.65 0.15 145);
+  --grow-warning: oklch(0.75 0.12 85);
+  --grow-danger: oklch(0.55 0.18 25);
+
+  /* Apply to theme */
   --primary: var(--grow-primary);
   --primary-foreground: oklch(1 0 0);
   --ring: var(--grow-primary-light);
   --vis-primary-color: var(--primary);
-  --chart-1: var(--grow-primary-light);
-  --chart-2: var(--grow-primary);
-  --chart-3: oklch(0.5 0.22 280);
-  --chart-4: oklch(0.45 0.2 280);
-  --chart-5: oklch(0.4 0.18 280);
+
+  /* Chart colors - professional gradient */
+  --chart-1: oklch(0.85 0.06 280);
+  --chart-2: oklch(0.65 0.14 280);
+  --chart-3: oklch(0.55 0.18 280);
+  --chart-4: oklch(0.45 0.16 280);
+  --chart-5: oklch(0.38 0.14 280);
+
+  /* Sidebar - subtle and clean */
   --sidebar-primary: var(--grow-primary);
   --sidebar-primary-foreground: oklch(1 0 0);
   --sidebar-ring: var(--grow-primary-light);
 
   @variant dark {
-    --primary: oklch(0.6 0.22 280);
+    --primary: oklch(0.58 0.18 280);
     --primary-foreground: oklch(1 0 0);
-    --ring: oklch(0.35 0.15 280);
-    --sidebar-primary: oklch(0.6 0.22 280);
+    --ring: oklch(0.35 0.12 280);
+    --sidebar-primary: oklch(0.58 0.18 280);
     --sidebar-primary-foreground: oklch(1 0 0);
-    --sidebar-ring: oklch(0.35 0.15 280);
+    --sidebar-ring: oklch(0.35 0.12 280);
   }
 }
 
-/* Competency status colors for Grow Learning */
+/* Status badges - professional and readable */
 .grow-status-mastered {
-  --status-color: oklch(0.72 0.19 142);
-  background-color: oklch(0.72 0.19 142 / 15%);
-  color: oklch(0.5 0.15 142);
+  background-color: oklch(0.65 0.15 145 / 12%);
+  color: oklch(0.45 0.12 145);
+  border: 1px solid oklch(0.65 0.15 145 / 25%);
 }
 
 .grow-status-in-progress {
-  --status-color: oklch(0.8 0.18 80);
-  background-color: oklch(0.8 0.18 80 / 15%);
-  color: oklch(0.55 0.14 80);
+  background-color: oklch(0.75 0.12 85 / 12%);
+  color: oklch(0.50 0.10 85);
+  border: 1px solid oklch(0.75 0.12 85 / 25%);
 }
 
 .grow-status-weak {
-  --status-color: oklch(0.63 0.24 25);
-  background-color: oklch(0.63 0.24 25 / 15%);
-  color: oklch(0.5 0.2 25);
+  background-color: oklch(0.55 0.18 25 / 12%);
+  color: oklch(0.45 0.15 25);
+  border: 1px solid oklch(0.55 0.18 25 / 25%);
 }
 
 .grow-status-not-started {
-  --status-color: oklch(0.7 0 0);
-  background-color: oklch(0.7 0 0 / 10%);
-  color: oklch(0.5 0 0);
+  background-color: oklch(0.7 0 0 / 8%);
+  color: oklch(0.45 0 0);
+  border: 1px solid oklch(0.7 0 0 / 20%);
 }
 
-/* Grow Learning Progress Bar */
+/* Progress bars - clean and modern */
 .grow-progress {
-  background: linear-gradient(90deg, var(--grow-primary-light), var(--grow-primary));
+  background: linear-gradient(90deg,
+      oklch(0.58 0.16 280),
+      oklch(0.50 0.20 280));
+  border-radius: 9999px;
 }
 
-/* Grow Learning Cards with subtle gradient */
-.grow-card-gradient {
-  background: linear-gradient(135deg, oklch(1 0 0), oklch(0.98 0.02 280));
+/* Card styles - subtle elevation */
+.grow-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.dark .grow-card-gradient {
-  background: linear-gradient(135deg, oklch(0.2 0 0), oklch(0.22 0.02 280));
+.grow-card:hover {
+  border-color: var(--grow-primary-light);
+}
+
+/* Focus states for accessibility */
+.grow-focus:focus-visible {
+  outline: 2px solid var(--grow-primary);
+  outline-offset: 2px;
+}
+
+/* Typography improvements for readability */
+.grow-heading {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--foreground);
+}
+
+.grow-body {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
+
+/* Subtle hover states */
+.grow-interactive {
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.grow-interactive:hover {
+  background-color: var(--accent);
+}
+
+.grow-interactive:active {
+  transform: scale(0.99);
 }

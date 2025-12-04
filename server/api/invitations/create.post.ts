@@ -1,34 +1,86 @@
+/**
+ * Invitations Create API
+ * Creates student invitations (Handshake)
+ */
+
+import { mockWorkspaces, simulateDelay } from '~/server/utils/mockData'
+
+interface InvitationRequest {
+    studentEmail: string
+    studentName?: string
+    workspaceId: string
+    type: 'public' | 'school'
+}
+
 export default defineEventHandler(async (event) => {
-    const body = await readBody(event)
+    await simulateDelay(400)
 
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 400))
+    try {
+        const body = await readBody<InvitationRequest>(event)
 
-    // Validate required fields
-    if (!body.studentEmail || !body.workspaceId) {
-        throw createError({
-            statusCode: 400,
-            message: 'Email de l\'élève et workspaceId requis',
-        })
-    }
+        // Validation
+        if (!body.studentEmail) {
+            throw createError({
+                statusCode: 400,
+                statusMessage: 'Email de l\'élève requis',
+            })
+        }
 
-    // Simulate invitation creation
-    const isSchoolInvite = body.type === 'school'
+        // Email format validation
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+        if (!emailRegex.test(body.studentEmail)) {
+            throw createError({
+                statusCode: 400,
+                statusMessage: 'Format d\'email invalide',
+            })
+        }
 
-    return {
-        success: true,
-        invitation: {
-            id: 'inv-' + Date.now(),
+        if (!body.workspaceId) {
+            throw createError({
+                statusCode: 400,
+                statusMessage: 'Espace de destination requis',
+            })
+        }
+
+        // Verify workspace exists
+        const workspace = mockWorkspaces.find(w => w.id === body.workspaceId)
+        if (!workspace) {
+            throw createError({
+                statusCode: 404,
+                statusMessage: 'Espace introuvable',
+            })
+        }
+
+        // Create invitation (mock)
+        const invitation = {
+            id: `inv-${Date.now()}`,
+            workspaceId: body.workspaceId,
             studentEmail: body.studentEmail,
             studentName: body.studentName || null,
-            workspaceId: body.workspaceId,
             type: body.type || 'public',
-            status: isSchoolInvite ? 'accepted' : 'pending',
+            status: body.type === 'school' ? 'accepted' : 'pending',
             sentAt: new Date().toISOString(),
-            expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-        },
-        message: isSchoolInvite
-            ? 'Élève connecté automatiquement via la licence école'
-            : 'Invitation envoyée - en attente de validation par l\'élève',
+            expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(), // 7 days
+        }
+
+        // Different messages based on type
+        const message = body.type === 'school'
+            ? 'Élève ajouté automatiquement via la licence établissement'
+            : 'Invitation envoyée par email'
+
+        return {
+            success: true,
+            message,
+            invitation,
+        }
+    } catch (error: any) {
+        if (error.statusCode) {
+            throw error
+        }
+
+        throw createError({
+            statusCode: 500,
+            statusMessage: 'Erreur lors de l\'envoi de l\'invitation',
+        })
     }
 })

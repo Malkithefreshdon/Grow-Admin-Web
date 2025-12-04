@@ -1,36 +1,50 @@
-import { mockWeaknesses } from '~/server/utils/mockData'
+/**
+ * Weaknesses Analytics API
+ * Returns weakness reports with filtering
+ */
+
+import { getFilteredWeaknesses, simulateDelay } from '~/server/utils/mockData'
 
 export default defineEventHandler(async (event) => {
-    const query = getQuery(event)
-    const studentId = query.studentId
-    const severity = query.severity
+    await simulateDelay(300)
 
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 300))
+    try {
+        const query = getQuery(event)
+        const studentId = query.studentId as string | undefined
+        const severity = query.severity as string | undefined
 
-    let weaknesses = mockWeaknesses
+        // Validate severity if provided
+        if (severity && !['critical', 'moderate', 'low'].includes(severity)) {
+            throw createError({
+                statusCode: 400,
+                statusMessage: 'Sévérité invalide',
+            })
+        }
 
-    // Filter by student if specified
-    if (studentId) {
-        weaknesses = weaknesses.filter(w => w.studentId === studentId)
-    }
+        const weaknesses = getFilteredWeaknesses(studentId, severity)
 
-    // Filter by severity if specified
-    if (severity) {
-        weaknesses = weaknesses.filter(w => w.severity === severity)
-    }
+        // Calculate stats by severity
+        const allWeaknesses = getFilteredWeaknesses(studentId) // Without severity filter
+        const bySeverity = {
+            critical: allWeaknesses.filter(w => w.severity === 'critical').length,
+            moderate: allWeaknesses.filter(w => w.severity === 'moderate').length,
+            low: allWeaknesses.filter(w => w.severity === 'low').length,
+        }
 
-    // Sort by severity (critical first)
-    const severityOrder = { critical: 0, moderate: 1, low: 2 }
-    weaknesses.sort((a, b) => severityOrder[a.severity] - severityOrder[b.severity])
+        return {
+            success: true,
+            weaknesses,
+            total: weaknesses.length,
+            bySeverity,
+        }
+    } catch (error: any) {
+        if (error.statusCode) {
+            throw error
+        }
 
-    return {
-        weaknesses,
-        total: weaknesses.length,
-        bySeverity: {
-            critical: mockWeaknesses.filter(w => w.severity === 'critical').length,
-            moderate: mockWeaknesses.filter(w => w.severity === 'moderate').length,
-            low: mockWeaknesses.filter(w => w.severity === 'low').length,
-        },
+        throw createError({
+            statusCode: 500,
+            statusMessage: 'Erreur lors du chargement des lacunes',
+        })
     }
 })

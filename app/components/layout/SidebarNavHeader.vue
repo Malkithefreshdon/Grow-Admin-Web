@@ -2,8 +2,8 @@
 import { useSidebar } from '~/components/ui/sidebar'
 
 const { isMobile } = useSidebar()
-const { workspaces, currentWorkspace, selectWorkspace, fetchWorkspaces } = useWorkspace()
 const router = useRouter()
+const { workspaces, currentWorkspace, selectWorkspace, fetchWorkspaces } = useWorkspace()
 
 // Fetch workspaces on mount
 onMounted(async () => {
@@ -14,6 +14,15 @@ onMounted(async () => {
 
 const handleSelectWorkspace = async (workspaceId: string) => {
   await selectWorkspace(workspaceId)
+}
+
+const getWorkspaceIcon = (type: string) => {
+  switch (type) {
+    case 'class': return 'i-lucide-school'
+    case 'tutoring': return 'i-lucide-user'
+    case 'family': return 'i-lucide-home'
+    default: return 'i-lucide-folder'
+  }
 }
 </script>
 
@@ -26,18 +35,18 @@ const handleSelectWorkspace = async (workspaceId: string) => {
             size="lg"
             class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
           >
-            <div class="aspect-square size-8 flex items-center justify-center rounded-lg bg-gradient-to-br from-[#6D4BFF] to-[#4B2FCC] text-white">
+            <div class="aspect-square size-8 flex items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <Icon name="i-lucide-graduation-cap" class="size-4" />
             </div>
             <div class="grid flex-1 text-left text-sm leading-tight">
-              <span class="truncate font-semibold">
+              <span class="truncate font-medium">
                 Grow Learning
               </span>
-              <span class="truncate text-xs">
-                {{ currentWorkspace?.name || 'Sélectionner un workspace' }}
+              <span class="truncate text-xs text-muted-foreground">
+                {{ currentWorkspace?.name || 'Sélectionner un espace' }}
               </span>
             </div>
-            <Icon name="i-lucide-chevrons-up-down" class="ml-auto" />
+            <Icon name="i-lucide-chevrons-up-down" class="ml-auto size-4 text-muted-foreground" />
           </SidebarMenuButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent
@@ -45,35 +54,30 @@ const handleSelectWorkspace = async (workspaceId: string) => {
           align="start"
           :side="isMobile ? 'bottom' : 'right'"
         >
-          <DropdownMenuLabel class="text-xs text-muted-foreground">
-            Workspaces
+          <DropdownMenuLabel class="text-xs text-muted-foreground font-normal">
+            Mes espaces
           </DropdownMenuLabel>
           <DropdownMenuItem
             v-for="workspace in workspaces"
             :key="workspace.id"
-            class="gap-2 p-2"
+            class="gap-3 p-2"
             :class="currentWorkspace?.id === workspace.id && 'bg-accent'"
             @click="handleSelectWorkspace(workspace.id)"
           >
-            <div class="size-6 flex items-center justify-center border rounded-sm">
-              <Icon
-                :name="workspace.type === 'class' ? 'i-lucide-school' : workspace.type === 'tutoring' ? 'i-lucide-user' : 'i-lucide-home'"
-                class="size-4 shrink-0"
-              />
+            <div class="size-7 flex items-center justify-center rounded bg-muted">
+              <Icon :name="getWorkspaceIcon(workspace.type)" class="size-4 text-muted-foreground" />
             </div>
-            <div class="flex-1">
-              <p class="text-sm font-medium">{{ workspace.name }}</p>
-              <p class="text-xs text-muted-foreground">{{ workspace.studentCount }} élèves</p>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-medium truncate">{{ workspace.name }}</p>
+              <p class="text-xs text-muted-foreground">{{ workspace.studentCount }} élève{{ workspace.studentCount > 1 ? 's' : '' }}</p>
             </div>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem class="gap-2 p-2" @click="router.push('/workspaces')">
-            <div class="size-6 flex items-center justify-center border rounded-md bg-background">
-              <Icon name="i-lucide-plus" class="size-4" />
+          <DropdownMenuItem class="gap-3 p-2" @click="router.push('/workspaces')">
+            <div class="size-7 flex items-center justify-center rounded border border-dashed">
+              <Icon name="i-lucide-plus" class="size-4 text-muted-foreground" />
             </div>
-            <div class="text-muted-foreground font-medium">
-              Gérer les workspaces
-            </div>
+            <span class="text-sm text-muted-foreground">Gérer les espaces</span>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

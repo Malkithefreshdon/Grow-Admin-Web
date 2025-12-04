@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, Users, TrendingUp, AlertTriangle, Mail, MoreVertical } from 'lucide-vue-next'
+import { ArrowLeft, Users, TrendingUp, AlertTriangle, MoreHorizontal } from 'lucide-vue-next'
 
 definePageMeta({
   layout: 'default',
@@ -14,18 +14,25 @@ const { data: workspaceData, pending } = await useFetch(`/api/workspaces/${works
 const workspace = computed(() => workspaceData.value?.workspace)
 const students = computed(() => workspaceData.value?.students || [])
 
-const getStatusColor = (status: string) => {
+// Stats
+const activeCount = computed(() => students.value.filter((s: any) => s.status === 'active').length)
+const avgProgress = computed(() => {
+  if (students.value.length === 0) return 0
+  return Math.round(students.value.reduce((acc: number, s: any) => acc + s.progress, 0) / students.value.length)
+})
+
+const getStatusConfig = (status: string) => {
   switch (status) {
-    case 'active': return 'bg-green-500'
-    case 'inactive': return 'bg-gray-400'
-    case 'pending': return 'bg-yellow-500'
-    default: return 'bg-gray-400'
+    case 'active': return { label: 'Actif', class: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' }
+    case 'inactive': return { label: 'Inactif', class: 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400' }
+    case 'pending': return { label: 'En attente', class: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400' }
+    default: return { label: status, class: 'bg-gray-100 text-gray-600' }
   }
 }
 
 const getProgressColor = (progress: number) => {
   if (progress >= 75) return 'bg-green-500'
-  if (progress >= 50) return 'bg-yellow-500'
+  if (progress >= 50) return 'bg-amber-500'
   if (progress >= 25) return 'bg-orange-500'
   return 'bg-red-500'
 }
@@ -46,75 +53,68 @@ const formatLastActivity = (date: string) => {
 <template>
   <div class="w-full flex flex-col gap-6">
     <!-- Header -->
-    <div class="flex flex-wrap items-center gap-4">
-      <Button variant="ghost" size="icon" @click="router.push('/workspaces')">
-        <ArrowLeft class="h-5 w-5" />
-      </Button>
-      <div class="flex-1">
-        <Skeleton v-if="pending" class="h-8 w-48 mb-2" />
-        <h2 v-else class="text-2xl font-bold tracking-tight">
-          {{ workspace?.name }}
-        </h2>
-        <Skeleton v-if="pending" class="h-4 w-64" />
-        <p v-else class="text-muted-foreground">
-          {{ workspace?.description || 'Aucune description' }}
-        </p>
+    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+      <div class="flex items-start gap-4">
+        <Button variant="ghost" size="icon" class="mt-1" @click="router.push('/workspaces')">
+          <ArrowLeft class="h-5 w-5" />
+        </Button>
+        <div>
+          <Skeleton v-if="pending" class="h-8 w-48 mb-2" />
+          <h1 v-else class="text-2xl font-semibold tracking-tight">
+            {{ workspace?.name }}
+          </h1>
+          <Skeleton v-if="pending" class="h-4 w-64" />
+          <p v-else class="text-muted-foreground mt-1">
+            {{ workspace?.description || 'Aucune description' }}
+          </p>
+        </div>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 ml-12 sm:ml-0">
         <Button variant="outline" @click="router.push('/invite')">
-          <Users class="mr-2 h-4 w-4" />
-          Inviter un élève
+          <Users class="h-4 w-4 mr-2" />
+          Ajouter un élève
         </Button>
         <Button @click="router.push('/analytics/competencies')">
-          <TrendingUp class="mr-2 h-4 w-4" />
-          Voir les compétences
+          <TrendingUp class="h-4 w-4 mr-2" />
+          Compétences
         </Button>
       </div>
     </div>
 
-    <!-- Stats Cards -->
-    <div class="grid gap-4 md:grid-cols-4">
+    <!-- Stats -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
       <Card>
-        <CardHeader class="pb-2">
-          <CardDescription>Élèves</CardDescription>
-          <CardTitle class="text-3xl">{{ students.length }}</CardTitle>
-        </CardHeader>
+        <CardContent class="pt-6">
+          <p class="text-2xl font-semibold">{{ students.length }}</p>
+          <p class="text-sm text-muted-foreground">Total élèves</p>
+        </CardContent>
       </Card>
       <Card>
-        <CardHeader class="pb-2">
-          <CardDescription>Progression moyenne</CardDescription>
-          <CardTitle class="text-3xl">
-            {{ Math.round(students.reduce((acc, s) => acc + s.progress, 0) / (students.length || 1)) }}%
-          </CardTitle>
-        </CardHeader>
+        <CardContent class="pt-6">
+          <p class="text-2xl font-semibold">{{ activeCount }}</p>
+          <p class="text-sm text-muted-foreground">Actifs</p>
+        </CardContent>
       </Card>
       <Card>
-        <CardHeader class="pb-2">
-          <CardDescription>Actifs aujourd'hui</CardDescription>
-          <CardTitle class="text-3xl">
-            {{ students.filter(s => s.status === 'active').length }}
-          </CardTitle>
-        </CardHeader>
+        <CardContent class="pt-6">
+          <p class="text-2xl font-semibold">{{ avgProgress }}%</p>
+          <p class="text-sm text-muted-foreground">Progression moy.</p>
+        </CardContent>
       </Card>
       <Card>
-        <CardHeader class="pb-2">
-          <CardDescription>En attente</CardDescription>
-          <CardTitle class="text-3xl">
-            {{ students.filter(s => s.status === 'pending').length }}
-          </CardTitle>
-        </CardHeader>
+        <CardContent class="pt-6">
+          <p class="text-2xl font-semibold">{{ students.filter((s: any) => s.status === 'pending').length }}</p>
+          <p class="text-sm text-muted-foreground">En attente</p>
+        </CardContent>
       </Card>
     </div>
 
     <!-- Students Table -->
     <Card>
       <CardHeader>
-        <CardTitle>Élèves</CardTitle>
-        <CardDescription>
-          Liste des élèves dans ce workspace
-        </CardDescription>
+        <CardTitle class="text-lg">Élèves</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent class="p-0">
         <Table>
           <TableHeader>
             <TableRow>
@@ -122,29 +122,30 @@ const formatLastActivity = (date: string) => {
               <TableHead>Statut</TableHead>
               <TableHead>Progression</TableHead>
               <TableHead>Dernière activité</TableHead>
-              <TableHead>Connexion</TableHead>
               <TableHead class="w-12"></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             <TableRow v-if="pending">
-              <TableCell colspan="6">
-                <div class="flex items-center justify-center py-8">
-                  <Spinner class="h-6 w-6" />
-                </div>
+              <TableCell colspan="5" class="py-8 text-center">
+                <Spinner class="h-6 w-6 mx-auto" />
               </TableCell>
             </TableRow>
             <TableRow v-else-if="students.length === 0">
-              <TableCell colspan="6" class="text-center py-8 text-muted-foreground">
-                Aucun élève dans ce workspace
+              <TableCell colspan="5" class="py-8 text-center text-muted-foreground">
+                Aucun élève dans cet espace
               </TableCell>
             </TableRow>
-            <TableRow v-for="student in students" :key="student.id" class="cursor-pointer hover:bg-muted/50">
+            <TableRow
+              v-for="student in students"
+              :key="student.id"
+              class="hover:bg-muted/50"
+            >
               <TableCell>
                 <div class="flex items-center gap-3">
-                  <Avatar>
+                  <Avatar class="h-9 w-9">
                     <AvatarImage :src="student.avatar" />
-                    <AvatarFallback>{{ student.name.split(' ').map(n => n[0]).join('') }}</AvatarFallback>
+                    <AvatarFallback>{{ student.name.split(' ').map((n: string) => n[0]).join('') }}</AvatarFallback>
                   </Avatar>
                   <div>
                     <p class="font-medium">{{ student.name }}</p>
@@ -153,22 +154,19 @@ const formatLastActivity = (date: string) => {
                 </div>
               </TableCell>
               <TableCell>
-                <div class="flex items-center gap-2">
-                  <div :class="['h-2 w-2 rounded-full', getStatusColor(student.status)]" />
-                  <span class="capitalize">
-                    {{ student.status === 'active' ? 'Actif' : student.status === 'pending' ? 'En attente' : 'Inactif' }}
-                  </span>
-                </div>
+                <span :class="['px-2 py-1 text-xs font-medium rounded', getStatusConfig(student.status).class]">
+                  {{ getStatusConfig(student.status).label }}
+                </span>
               </TableCell>
               <TableCell>
-                <div class="flex items-center gap-2">
-                  <div class="w-24 h-2 bg-muted rounded-full overflow-hidden">
+                <div class="flex items-center gap-3">
+                  <div class="w-20 h-2 bg-muted rounded-full overflow-hidden">
                     <div
-                      :class="['h-full rounded-full transition-all', getProgressColor(student.progress)]"
+                      :class="['h-full rounded-full', getProgressColor(student.progress)]"
                       :style="{ width: `${student.progress}%` }"
                     />
                   </div>
-                  <span class="text-sm text-muted-foreground">{{ student.progress }}%</span>
+                  <span class="text-sm text-muted-foreground w-10">{{ student.progress }}%</span>
                 </div>
               </TableCell>
               <TableCell>
@@ -177,30 +175,22 @@ const formatLastActivity = (date: string) => {
                 </span>
               </TableCell>
               <TableCell>
-                <Badge :variant="student.connectionType === 'school' ? 'default' : 'secondary'">
-                  {{ student.connectionType === 'school' ? 'École' : 'Public' }}
-                </Badge>
-              </TableCell>
-              <TableCell>
                 <DropdownMenu>
                   <DropdownMenuTrigger as-child>
                     <Button variant="ghost" size="icon">
-                      <MoreVertical class="h-4 w-4" />
+                      <MoreHorizontal class="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem @click="router.push(`/analytics/competencies?student=${student.id}`)">
-                      <TrendingUp class="mr-2 h-4 w-4" />
                       Voir les compétences
                     </DropdownMenuItem>
                     <DropdownMenuItem @click="router.push(`/analytics/weaknesses?student=${student.id}`)">
-                      <AlertTriangle class="mr-2 h-4 w-4" />
-                      Rapport de faiblesses
+                      Voir les lacunes
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem>
-                      <Mail class="mr-2 h-4 w-4" />
-                      Contacter
+                    <DropdownMenuItem @click="router.push(`/lessons`)">
+                      Assigner une leçon
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>

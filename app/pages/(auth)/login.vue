@@ -36,16 +36,13 @@ const handleLogin = async () => {
   loading.value = false
 
   if (result.success) {
-    toast.success('Connexion réussie', {
-      description: 'Bienvenue sur Grow Learning !',
-    })
+    toast.success('Connexion réussie')
     router.push('/')
   } else {
-    error.value = result.error || 'Erreur de connexion'
+    error.value = result.error || 'Identifiants incorrects'
   }
 }
 
-// Demo credentials hint
 const fillDemoCredentials = () => {
   form.value.email = 'prof.dupont@education.fr'
   form.value.password = 'demo123'
@@ -55,39 +52,40 @@ const fillDemoCredentials = () => {
 <template>
   <div class="min-h-screen flex">
     <!-- Left Panel - Brand -->
-    <div class="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-[#6D4BFF] to-[#4B2FCC] p-12 flex-col justify-between text-white">
+    <div class="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-[#6D4BFF] to-[#5038CC] p-12 flex-col justify-between text-white">
       <div>
-        <div class="flex items-center gap-3 mb-8">
-          <div class="h-10 w-10 rounded-xl bg-white/20 flex items-center justify-center">
+        <div class="flex items-center gap-3 mb-12">
+          <div class="h-10 w-10 rounded-xl bg-white/15 flex items-center justify-center backdrop-blur">
             <Icon name="i-lucide-graduation-cap" class="h-6 w-6" />
           </div>
-          <span class="text-2xl font-bold">Grow Learning</span>
+          <span class="text-xl font-semibold">Grow Learning</span>
         </div>
-        <h1 class="text-4xl font-bold mb-4">
-          Dashboard Superviseur
+        
+        <h1 class="text-3xl font-semibold mb-4 leading-tight">
+          Bienvenue sur votre<br />espace superviseur
         </h1>
-        <p class="text-lg text-white/80">
-          Suivez la progression de vos élèves et intervenez pédagogiquement en temps réel.
+        <p class="text-lg text-white/80 max-w-md">
+          Suivez la progression de vos élèves et accompagnez-les dans leur réussite scolaire.
         </p>
       </div>
       
-      <div class="space-y-6">
+      <div class="space-y-5">
         <div class="flex items-start gap-4">
           <div class="h-10 w-10 rounded-lg bg-white/10 flex items-center justify-center flex-shrink-0">
             <Icon name="i-lucide-bar-chart-3" class="h-5 w-5" />
           </div>
           <div>
-            <h3 class="font-semibold mb-1">Analytique en temps réel</h3>
-            <p class="text-sm text-white/70">Visualisez l'arbre de compétences et identifiez les lacunes</p>
+            <h3 class="font-medium mb-1">Suivi détaillé</h3>
+            <p class="text-sm text-white/70">Visualisez les compétences acquises et les points à améliorer</p>
           </div>
         </div>
         <div class="flex items-start gap-4">
           <div class="h-10 w-10 rounded-lg bg-white/10 flex items-center justify-center flex-shrink-0">
-            <Icon name="i-lucide-zap" class="h-5 w-5" />
+            <Icon name="i-lucide-lightbulb" class="h-5 w-5" />
           </div>
           <div>
-            <h3 class="font-semibold mb-1">Intervention pédagogique</h3>
-            <p class="text-sm text-white/70">Assignez des leçons adaptées aux besoins de chaque élève</p>
+            <h3 class="font-medium mb-1">Recommandations</h3>
+            <p class="text-sm text-white/70">Recevez des suggestions de contenus adaptés</p>
           </div>
         </div>
         <div class="flex items-start gap-4">
@@ -95,58 +93,64 @@ const fillDemoCredentials = () => {
             <Icon name="i-lucide-users" class="h-5 w-5" />
           </div>
           <div>
-            <h3 class="font-semibold mb-1">Gestion simplifiée</h3>
-            <p class="text-sm text-white/70">Gérez vos classes et groupes depuis un seul endroit</p>
+            <h3 class="font-medium mb-1">Gestion simplifiée</h3>
+            <p class="text-sm text-white/70">Gérez facilement vos groupes et élèves</p>
           </div>
         </div>
       </div>
 
-      <p class="text-sm text-white/60">
-        © 2024 Grow Learning. Démocratiser l'excellence scolaire.
+      <p class="text-sm text-white/50">
+        © 2024 Grow Learning
       </p>
     </div>
 
     <!-- Right Panel - Login Form -->
-    <div class="flex-1 flex items-center justify-center p-8">
-      <div class="w-full max-w-md">
+    <div class="flex-1 flex items-center justify-center p-8 bg-background">
+      <div class="w-full max-w-sm">
         <!-- Mobile Logo -->
         <div class="lg:hidden flex items-center gap-3 mb-8 justify-center">
-          <div class="h-10 w-10 rounded-xl bg-[#6D4BFF] flex items-center justify-center">
+          <div class="h-10 w-10 rounded-xl bg-primary flex items-center justify-center">
             <Icon name="i-lucide-graduation-cap" class="h-6 w-6 text-white" />
           </div>
-          <span class="text-2xl font-bold">Grow Learning</span>
+          <span class="text-xl font-semibold">Grow Learning</span>
         </div>
 
         <div class="text-center mb-8">
-          <h2 class="text-2xl font-bold tracking-tight mb-2">
-            Bienvenue
+          <h2 class="text-2xl font-semibold tracking-tight mb-2">
+            Connexion
           </h2>
           <p class="text-muted-foreground">
-            Connectez-vous à votre compte superviseur
+            Accédez à votre espace superviseur
           </p>
         </div>
 
-        <form @submit.prevent="handleLogin" class="space-y-4">
-          <Alert v-if="error" variant="destructive" class="mb-4">
+        <form @submit.prevent="handleLogin" class="space-y-5">
+          <Alert v-if="error" variant="destructive">
             <AlertDescription>{{ error }}</AlertDescription>
           </Alert>
 
           <div class="space-y-2">
-            <Label for="email">Email</Label>
+            <Label for="email">Adresse email</Label>
             <div class="relative">
               <Mail class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 id="email"
                 v-model="form.email"
                 type="email"
-                placeholder="professeur@education.fr"
+                placeholder="vous@exemple.fr"
                 class="pl-10"
+                autocomplete="email"
               />
             </div>
           </div>
 
           <div class="space-y-2">
-            <Label for="password">Mot de passe</Label>
+            <div class="flex items-center justify-between">
+              <Label for="password">Mot de passe</Label>
+              <NuxtLink to="/forgot-password" class="text-sm text-primary hover:underline">
+                Mot de passe oublié ?
+              </NuxtLink>
+            </div>
             <div class="relative">
               <Lock class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <PasswordInput
@@ -154,44 +158,40 @@ const fillDemoCredentials = () => {
                 v-model="form.password"
                 placeholder="••••••••"
                 class="pl-10"
+                autocomplete="current-password"
               />
             </div>
           </div>
 
-          <div class="flex items-center justify-between">
-            <div class="flex items-center space-x-2">
-              <Checkbox id="remember" />
-              <Label for="remember" class="text-sm font-normal">Se souvenir de moi</Label>
-            </div>
-            <NuxtLink to="/forgot-password" class="text-sm text-primary hover:underline">
-              Mot de passe oublié ?
-            </NuxtLink>
+          <div class="flex items-center space-x-2">
+            <Checkbox id="remember" />
+            <Label for="remember" class="text-sm font-normal cursor-pointer">
+              Rester connecté
+            </Label>
           </div>
 
-          <Button type="submit" class="w-full" :disabled="loading">
+          <Button type="submit" class="w-full" size="lg" :disabled="loading">
             <Spinner v-if="loading" class="mr-2 h-4 w-4" />
             <LogIn v-else class="mr-2 h-4 w-4" />
             Se connecter
           </Button>
         </form>
 
-        <div class="relative my-6">
+        <div class="relative my-8">
           <div class="absolute inset-0 flex items-center">
             <Separator class="w-full" />
           </div>
           <div class="relative flex justify-center text-xs uppercase">
-            <span class="bg-background px-2 text-muted-foreground">Démo</span>
+            <span class="bg-background px-2 text-muted-foreground">Démonstration</span>
           </div>
         </div>
 
         <Button variant="outline" class="w-full" @click="fillDemoCredentials">
-          <Icon name="i-lucide-play" class="mr-2 h-4 w-4" />
           Utiliser les identifiants de démo
         </Button>
 
-        <p class="text-center text-sm text-muted-foreground mt-6">
-          <Icon name="i-lucide-shield-check" class="inline h-4 w-4 mr-1" />
-          Connexion sécurisée via Keycloak
+        <p class="text-center text-xs text-muted-foreground mt-8">
+          Connexion sécurisée • Vos données sont protégées
         </p>
       </div>
     </div>

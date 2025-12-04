@@ -1,33 +1,39 @@
-import { mockLessons } from '~/server/utils/mockData'
+/**
+ * Lessons List API
+ * Returns available lessons with optional filtering
+ */
+
+import { mockLessons, getFilteredLessons, simulateDelay } from '~/server/utils/mockData'
 
 export default defineEventHandler(async (event) => {
-    const query = getQuery(event)
-    const subject = query.subject
-    const level = query.level
-    const competency = query.competency
+    await simulateDelay(300)
 
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 250))
+    try {
+        const query = getQuery(event)
+        const competency = query.competency as string | undefined
+        const subject = query.subject as string | undefined
+        const level = query.level as string | undefined
 
-    let lessons = mockLessons
+        let lessons = competency ? getFilteredLessons(competency) : [...mockLessons]
 
-    // Apply filters
-    if (subject) {
-        lessons = lessons.filter(l => l.subject === subject)
-    }
-    if (level) {
-        lessons = lessons.filter(l => l.level === level)
-    }
-    if (competency) {
-        lessons = lessons.filter(l => l.competencies.includes(competency as string))
-    }
+        // Additional filters
+        if (subject) {
+            lessons = lessons.filter(l => l.subject === subject)
+        }
 
-    return {
-        lessons,
-        total: lessons.length,
-        filters: {
-            subjects: [...new Set(mockLessons.map(l => l.subject))],
-            levels: [...new Set(mockLessons.map(l => l.level))],
-        },
+        if (level) {
+            lessons = lessons.filter(l => l.level === level)
+        }
+
+        return {
+            success: true,
+            lessons,
+            total: lessons.length,
+        }
+    } catch (error: any) {
+        throw createError({
+            statusCode: 500,
+            statusMessage: 'Erreur lors du chargement des leçons',
+        })
     }
 })
