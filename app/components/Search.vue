@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { NavGroup, NavMenu } from '~/types/nav'
-import { navMenu } from '@/constants/menus'
+import type { NavMenu } from '~/types/nav'
+import { navMenu, navMenuBottom } from '@/constants/menus'
 
 const { metaSymbol } = useShortcuts()
 
@@ -11,11 +11,32 @@ defineShortcuts({
   Meta_K: () => openCommand.value = true,
 })
 
-const componentsNav = computed<NavGroup | undefined>(() => {
-  return navMenu
-    .flatMap((nav: NavMenu) => nav.items)
-    // @ts-expect-error - We know that the title is unique
-    .find((item: NavGroup) => item.title === 'Components')
+// Flatten all navigation items for search
+const allNavItems = computed(() => {
+  const items: { title: string; link: string; icon?: string }[] = []
+  
+  navMenu.forEach((nav: NavMenu) => {
+    nav.items.forEach((item: any) => {
+      if (item.link) {
+        items.push({ title: item.title, link: item.link, icon: item.icon })
+      }
+      if (item.children) {
+        item.children.forEach((child: any) => {
+          if (child.link) {
+            items.push({ title: child.title, link: child.link, icon: child.icon })
+          }
+        })
+      }
+    })
+  })
+  
+  navMenuBottom.forEach((item: any) => {
+    if (item.link) {
+      items.push({ title: item.title, link: item.link, icon: item.icon })
+    }
+  })
+  
+  return items
 })
 
 function handleSelectLink(link: string) {
@@ -25,10 +46,10 @@ function handleSelectLink(link: string) {
 </script>
 
 <template>
-  <SidebarMenuButton as-child tooltip="Search">
+  <SidebarMenuButton as-child tooltip="Rechercher">
     <Button variant="outline" size="sm" class="text-xs" @click="openCommand = !openCommand">
       <Icon name="i-lucide-search" />
-      <span class="font-normal group-data-[collapsible=icon]:hidden">Search documentation</span>
+      <span class="font-normal group-data-[collapsible=icon]:hidden">Rechercher</span>
       <div class="ml-auto flex items-center space-x-0.5 group-data-[collapsible=icon]:hidden">
         <Kbd>{{ metaSymbol }}</Kbd>
         <Kbd>K</Kbd>
@@ -37,35 +58,18 @@ function handleSelectLink(link: string) {
   </SidebarMenuButton>
 
   <CommandDialog v-model:open="openCommand">
-    <CommandInput placeholder="Type a command or search..." />
+    <CommandInput placeholder="Rechercher une page..." />
     <CommandList>
-      <CommandEmpty>No results found.</CommandEmpty>
-      <CommandGroup heading="Suggestions">
-        <CommandItem value="Home" @select="handleSelectLink('/')">
-          Home
-          <CommandShortcut>
-            <Kbd>G</Kbd>
-            <Kbd>H</Kbd>
-          </CommandShortcut>
-        </CommandItem>
-        <CommandItem value="email" @select="handleSelectLink('/email')">
-          Email
-          <CommandShortcut>
-            <Kbd>G</Kbd>
-            <Kbd>E</Kbd>
-          </CommandShortcut>
-        </CommandItem>
-      </CommandGroup>
-      <CommandSeparator />
-      <CommandGroup heading="Components">
+      <CommandEmpty>Aucun résultat.</CommandEmpty>
+      <CommandGroup heading="Navigation">
         <CommandItem
-          v-for="nav in componentsNav?.children"
-          :key="nav.title"
+          v-for="nav in allNavItems"
+          :key="nav.link"
           :value="nav.title"
           class="gap-2"
           @select="handleSelectLink(nav.link)"
         >
-          <Icon name="i-radix-icons-circle" />
+          <Icon v-if="nav.icon" :name="nav.icon" class="h-4 w-4" />
           {{ nav.title }}
         </CommandItem>
       </CommandGroup>

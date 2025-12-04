@@ -3,7 +3,7 @@
  * Invalidates the current session
  */
 
-import { simulateDelay } from '~/server/utils/mockData'
+import { simulateDelay } from '../../utils/mockData'
 
 export default defineEventHandler(async (event) => {
     await simulateDelay(200)

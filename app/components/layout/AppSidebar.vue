@@ -14,7 +14,7 @@ const { user } = useAuth()
 const displayUser = computed(() => ({
   name: user.value?.name || 'Utilisateur',
   email: user.value?.email || 'utilisateur@grow-learning.com',
-  avatar: user.value?.avatar || '/avatars/professor.png',
+  avatar: user.value?.avatar || '/avatars/avatartion.png',
 }))
 
 const { sidebar } = useAppSettings()

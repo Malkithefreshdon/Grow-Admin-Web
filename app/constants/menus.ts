@@ -2,7 +2,7 @@ import type { NavMenu, NavMenuItems } from '~/types/nav'
 
 export const navMenu: NavMenu[] = [
   {
-    heading: 'Général',
+    heading: 'Principal',
     items: [
       {
         title: 'Tableau de bord',
@@ -10,40 +10,29 @@ export const navMenu: NavMenu[] = [
         link: '/',
       },
       {
-        title: 'Workspaces',
+        title: 'Mes espaces',
         icon: 'i-lucide-folders',
         link: '/workspaces',
       },
     ],
   },
   {
-    heading: 'Analytique',
+    heading: 'Suivi',
     items: [
       {
-        title: 'Vue d\'ensemble',
-        icon: 'i-lucide-bar-chart-3',
-        children: [
-          {
-            title: 'Progression',
-            icon: 'i-lucide-trending-up',
-            link: '/analytics/progression',
-          },
-          {
-            title: 'Compétences',
-            icon: 'i-lucide-git-branch',
-            link: '/analytics/competencies',
-          },
-          {
-            title: 'Faiblesses',
-            icon: 'i-lucide-alert-triangle',
-            link: '/analytics/weaknesses',
-          },
-        ],
+        title: 'Progression',
+        icon: 'i-lucide-trending-up',
+        link: '/analytics/progression',
+      },
+      {
+        title: 'Lacunes à traiter',
+        icon: 'i-lucide-alert-triangle',
+        link: '/analytics/weaknesses',
       },
     ],
   },
   {
-    heading: 'Intervention',
+    heading: 'Actions',
     items: [
       {
         title: 'Leçons',
@@ -51,41 +40,9 @@ export const navMenu: NavMenu[] = [
         link: '/lessons',
       },
       {
-        title: 'Contenu PDF',
-        icon: 'i-lucide-file-up',
-        link: '/content/upload',
-        new: true,
-      },
-      {
-        title: 'Inviter un élève',
+        title: 'Ajouter un élève',
         icon: 'i-lucide-user-plus',
         link: '/invite',
-      },
-    ],
-  },
-  {
-    heading: 'Paramètres',
-    items: [
-      {
-        title: 'Paramètres',
-        icon: 'i-lucide-settings',
-        children: [
-          {
-            title: 'Profil',
-            icon: 'i-lucide-user',
-            link: '/settings/profile',
-          },
-          {
-            title: 'Notifications',
-            icon: 'i-lucide-bell',
-            link: '/settings/notifications',
-          },
-          {
-            title: 'Apparence',
-            icon: 'i-lucide-palette',
-            link: '/settings/appearance',
-          },
-        ],
       },
     ],
   },
@@ -93,13 +50,13 @@ export const navMenu: NavMenu[] = [
 
 export const navMenuBottom: NavMenuItems = [
   {
-    title: 'Aide & Support',
-    icon: 'i-lucide-circle-help',
-    link: '/help',
+    title: 'Paramètres',
+    icon: 'i-lucide-settings',
+    link: '/settings/profile',
   },
   {
-    title: 'Feedback',
-    icon: 'i-lucide-send',
-    link: '/feedback',
+    title: 'Aide',
+    icon: 'i-lucide-circle-help',
+    link: '/help',
   },
 ]

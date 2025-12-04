@@ -3,7 +3,7 @@
  * Assigns a lesson to one or more students
  */
 
-import { mockLessons, simulateDelay } from '~/server/utils/mockData'
+import { mockLessons, simulateDelay } from '../../utils/mockData'
 
 interface AssignmentRequest {
     lessonId: string
@@ -14,7 +14,7 @@ interface AssignmentRequest {
 }
 
 export default defineEventHandler(async (event) => {
-    await simulateDelay(400)
+    await simulateDelay(50)
 
     try {
         const body = await readBody<AssignmentRequest>(event)

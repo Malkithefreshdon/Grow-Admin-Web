@@ -13,7 +13,7 @@ const selectedSeverity = ref('')
 
 const { data: weaknessesData, pending } = await useFetch('/api/analytics/weaknesses', {
   query: computed(() => ({
-    studentId: selectedStudent.value || undefined,
+    studentId: selectedStudent.value && selectedStudent.value !== '__all__' ? selectedStudent.value : undefined,
     severity: selectedSeverity.value || undefined,
   })),
 })
@@ -66,7 +66,7 @@ const formatDate = (date: string) => {
 }
 
 const clearFilters = () => {
-  selectedStudent.value = ''
+  selectedStudent.value = '__all__'
   selectedSeverity.value = ''
 }
 </script>
@@ -157,7 +157,7 @@ const clearFilters = () => {
           <SelectValue placeholder="Tous les élèves" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="">Tous les élèves</SelectItem>
+          <SelectItem value="__all__">Tous les élèves</SelectItem>
           <SelectItem v-for="student in students" :key="student.id" :value="student.id">
             {{ student.name }}
           </SelectItem>
@@ -165,7 +165,7 @@ const clearFilters = () => {
       </Select>
 
       <Button
-        v-if="selectedStudent || selectedSeverity"
+        v-if="(selectedStudent && selectedStudent !== '__all__') || selectedSeverity"
         variant="ghost"
         size="sm"
         @click="clearFilters"

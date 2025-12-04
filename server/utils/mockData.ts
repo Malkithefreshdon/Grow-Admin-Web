@@ -3,16 +3,111 @@
  * Comprehensive data for testing all features
  */
 
-import type {
-    User,
-    Workspace,
-    Student,
-    CompetencyTree,
-    Weakness,
-    Lesson,
-    DashboardMetrics,
-    ProgressionData
-} from '~/types/grow'
+// ============================================
+// TYPE DEFINITIONS (inline to avoid import issues)
+// ============================================
+
+type UserRole = 'professor' | 'parent' | 'tutor' | 'admin'
+type WorkspaceType = 'class' | 'tutoring' | 'family'
+type StudentStatus = 'active' | 'inactive' | 'pending'
+type ConnectionType = 'public' | 'school'
+type CompetencyStatus = 'mastered' | 'in_progress' | 'weak' | 'not_started'
+type WeaknessSeverity = 'critical' | 'moderate' | 'low'
+
+interface User {
+    id: string
+    email: string
+    name: string
+    avatar?: string
+    role: UserRole
+    createdAt: string
+    lastLogin?: string
+}
+
+interface Workspace {
+    id: string
+    name: string
+    description?: string
+    type: WorkspaceType
+    ownerId: string
+    studentCount: number
+    createdAt: string
+    updatedAt: string
+}
+
+interface Student {
+    id: string
+    userId: string
+    name: string
+    email: string
+    avatar?: string
+    grade: string
+    status: StudentStatus
+    connectionType: ConnectionType
+    progress: number
+    lastActivity?: string
+    workspaceId: string
+    joinedAt: string
+}
+
+interface CompetencyNode {
+    id: string
+    name: string
+    description?: string
+    status?: CompetencyStatus
+    progress: number
+    children?: CompetencyNode[]
+}
+
+interface CompetencyTree {
+    id: string
+    name: string
+    description: string
+    progress: number
+    children: CompetencyNode[]
+}
+
+interface Weakness {
+    id: string
+    competencyId: string
+    competencyName: string
+    studentId: string
+    studentName: string
+    severity: WeaknessSeverity
+    description: string
+    detectedAt: string
+    recommendedLessons: string[]
+}
+
+interface Lesson {
+    id: string
+    title: string
+    description: string
+    subject: string
+    level: string
+    competencyIds: string[]
+    duration: number
+    createdAt: string
+    updatedAt: string
+}
+
+interface DashboardMetrics {
+    activeStudents: number
+    averageProgress: number
+    lessonsCompleted: number
+    weaknessesDetected: number
+    trends: {
+        students: number
+        progress: number
+        lessons: number
+        weaknesses: number
+    }
+}
+
+interface ProgressionData {
+    date: string
+    value: number
+}
 
 // ============================================
 // USER DATA
@@ -23,7 +118,7 @@ export const mockUsers: Record<string, User> = {
         id: 'user-1',
         email: 'prof.dupont@education.fr',
         name: 'Marie Dupont',
-        avatar: '/avatars/professor.png',
+        avatar: '/avatars/avatartion.png',
         role: 'professor',
         createdAt: '2024-01-15T10:00:00Z',
         lastLogin: '2024-12-04T08:30:00Z',
@@ -452,8 +547,9 @@ export const mockProgressionData: ProgressionData[] = [
 /**
  * Simulate API delay for realistic testing
  */
-export const simulateDelay = (ms: number = 300): Promise<void> => {
-    return new Promise(resolve => setTimeout(resolve, ms))
+export const simulateDelay = (_ms: number = 0): Promise<void> => {
+    // Délai désactivé pour performance maximale
+    return Promise.resolve()
 }
 
 /**

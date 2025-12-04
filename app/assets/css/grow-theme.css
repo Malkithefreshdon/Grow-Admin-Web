@@ -1,110 +1,139 @@
-/* Grow Learning Theme - Professional Violet #6D4BFF */
-/* Designed for adult users (30-60 years) - sober and elegant */
+/* Grow Learning Theme - Violet Sobre #6B5B95 */
+/* Conçu pour utilisateurs 30-60 ans - sobre, élégant et accessible */
 
+/* ============================================
+   COULEURS PRINCIPALES
+   ============================================ */
 .color-grow {
-  /* Primary violet palette */
-  --grow-primary: oklch(0.50 0.20 280);
-  --grow-primary-light: oklch(0.92 0.04 280);
-  --grow-primary-dark: oklch(0.40 0.18 280);
+  /* Violet sobre et professionnel */
+  --grow-primary: oklch(0.48 0.14 280);
+  --grow-primary-light: oklch(0.94 0.03 280);
+  --grow-primary-dark: oklch(0.38 0.12 280);
 
-  /* Status colors - subtle and professional */
-  --grow-success: oklch(0.65 0.15 145);
-  --grow-warning: oklch(0.75 0.12 85);
-  --grow-danger: oklch(0.55 0.18 25);
+  /* Couleurs de statut - subtiles et lisibles */
+  --grow-success: oklch(0.60 0.12 145);
+  --grow-warning: oklch(0.70 0.10 85);
+  --grow-danger: oklch(0.55 0.15 25);
 
-  /* Apply to theme */
+  /* Application au thème */
   --primary: var(--grow-primary);
-  --primary-foreground: oklch(1 0 0);
+  --primary-foreground: oklch(0.98 0 0);
   --ring: var(--grow-primary-light);
   --vis-primary-color: var(--primary);
 
-  /* Chart colors - professional gradient */
-  --chart-1: oklch(0.85 0.06 280);
-  --chart-2: oklch(0.65 0.14 280);
-  --chart-3: oklch(0.55 0.18 280);
-  --chart-4: oklch(0.45 0.16 280);
-  --chart-5: oklch(0.38 0.14 280);
+  /* Charts - dégradé violet professionnel */
+  --chart-1: oklch(0.88 0.04 280);
+  --chart-2: oklch(0.68 0.10 280);
+  --chart-3: oklch(0.55 0.14 280);
+  --chart-4: oklch(0.45 0.12 280);
+  --chart-5: oklch(0.38 0.10 280);
 
-  /* Sidebar - subtle and clean */
+  /* Sidebar - violet subtil */
   --sidebar-primary: var(--grow-primary);
-  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-primary-foreground: oklch(0.98 0 0);
   --sidebar-ring: var(--grow-primary-light);
 
   @variant dark {
-    --primary: oklch(0.58 0.18 280);
-    --primary-foreground: oklch(1 0 0);
-    --ring: oklch(0.35 0.12 280);
-    --sidebar-primary: oklch(0.58 0.18 280);
-    --sidebar-primary-foreground: oklch(1 0 0);
-    --sidebar-ring: oklch(0.35 0.12 280);
+    --primary: oklch(0.60 0.14 280);
+    --primary-foreground: oklch(0.98 0 0);
+    --ring: oklch(0.40 0.10 280);
+    --sidebar-primary: oklch(0.60 0.14 280);
+    --sidebar-primary-foreground: oklch(0.98 0 0);
+    --sidebar-ring: oklch(0.40 0.10 280);
   }
 }
 
-/* Status badges - professional and readable */
+/* ============================================
+   BADGES DE STATUT - Lisibles et contrastés
+   ============================================ */
 .grow-status-mastered {
-  background-color: oklch(0.65 0.15 145 / 12%);
-  color: oklch(0.45 0.12 145);
-  border: 1px solid oklch(0.65 0.15 145 / 25%);
+  background-color: oklch(0.60 0.12 145 / 15%);
+  color: oklch(0.40 0.10 145);
+  border: 1px solid oklch(0.60 0.12 145 / 30%);
+  font-weight: 500;
 }
 
 .grow-status-in-progress {
-  background-color: oklch(0.75 0.12 85 / 12%);
-  color: oklch(0.50 0.10 85);
-  border: 1px solid oklch(0.75 0.12 85 / 25%);
+  background-color: oklch(0.70 0.10 85 / 15%);
+  color: oklch(0.45 0.08 85);
+  border: 1px solid oklch(0.70 0.10 85 / 30%);
+  font-weight: 500;
 }
 
 .grow-status-weak {
-  background-color: oklch(0.55 0.18 25 / 12%);
-  color: oklch(0.45 0.15 25);
-  border: 1px solid oklch(0.55 0.18 25 / 25%);
+  background-color: oklch(0.55 0.15 25 / 15%);
+  color: oklch(0.42 0.12 25);
+  border: 1px solid oklch(0.55 0.15 25 / 30%);
+  font-weight: 500;
 }
 
 .grow-status-not-started {
-  background-color: oklch(0.7 0 0 / 8%);
-  color: oklch(0.45 0 0);
-  border: 1px solid oklch(0.7 0 0 / 20%);
+  background-color: oklch(0.7 0 0 / 10%);
+  color: oklch(0.42 0 0);
+  border: 1px solid oklch(0.7 0 0 / 25%);
+  font-weight: 500;
 }
 
-/* Progress bars - clean and modern */
+/* ============================================
+   BARRES DE PROGRESSION - Violet gradient
+   ============================================ */
 .grow-progress {
   background: linear-gradient(90deg,
-      oklch(0.58 0.16 280),
-      oklch(0.50 0.20 280));
+      oklch(0.55 0.14 280),
+      oklch(0.48 0.14 280));
   border-radius: 9999px;
 }
 
-/* Card styles - subtle elevation */
+/* ============================================
+   CARDS RESPONSIVE - Adaptées tous écrans
+   ============================================ */
 .grow-card {
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  /* Padding responsive */
+  padding: clamp(1rem, 2vw, 1.5rem);
 }
 
 .grow-card:hover {
   border-color: var(--grow-primary-light);
 }
 
-/* Focus states for accessibility */
+/* ============================================
+   ACCESSIBILITÉ - Focus et contraste améliorés
+   ============================================ */
 .grow-focus:focus-visible {
-  outline: 2px solid var(--grow-primary);
-  outline-offset: 2px;
+  outline: 3px solid var(--grow-primary);
+  outline-offset: 3px;
 }
 
-/* Typography improvements for readability */
+/* ============================================
+   TYPOGRAPHIE RESPONSIVE
+   ============================================ */
 .grow-heading {
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--foreground);
+  /* Taille responsive */
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
 }
 
 .grow-body {
-  font-size: 0.9375rem;
-  line-height: 1.6;
+  font-size: clamp(0.9375rem, 0.875rem + 0.25vw, 1.0625rem);
+  line-height: 1.65;
   color: var(--muted-foreground);
 }
 
-/* Subtle hover states */
+.grow-label {
+  font-size: clamp(0.8125rem, 0.75rem + 0.25vw, 0.9375rem);
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+/* ============================================
+   INTERACTIVITÉ - Transitions fluides
+   ============================================ */
 .grow-interactive {
   transition: background-color 0.15s ease, transform 0.1s ease;
 }
@@ -115,4 +144,13 @@
 
 .grow-interactive:active {
   transform: scale(0.99);
+}
+
+/* ============================================
+   BOUTONS LARGES - Cibles tactiles plus grandes
+   ============================================ */
+.grow-btn-large {
+  min-height: 48px;
+  padding: 0.75rem 1.5rem;
+  font-size: clamp(0.9375rem, 0.875rem + 0.25vw, 1rem);
 }

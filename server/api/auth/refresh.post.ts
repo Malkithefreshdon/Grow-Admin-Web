@@ -3,7 +3,7 @@
  * Refreshes the authentication token
  */
 
-import { simulateDelay, mockUser } from '~/server/utils/mockData'
+import { simulateDelay, mockUser } from '../../utils/mockData'
 
 interface RefreshRequest {
     refreshToken: string

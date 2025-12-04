@@ -3,7 +3,7 @@
  * Returns competency tree with progress data
  */
 
-import { mockCompetencyTree, simulateDelay } from '~/server/utils/mockData'
+import { mockCompetencyTree, simulateDelay } from '../../utils/mockData'
 
 export default defineEventHandler(async (event) => {
     await simulateDelay(350)

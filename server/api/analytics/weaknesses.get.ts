@@ -3,7 +3,7 @@
  * Returns weakness reports with filtering
  */
 
-import { getFilteredWeaknesses, simulateDelay } from '~/server/utils/mockData'
+import { getFilteredWeaknesses, simulateDelay } from '../../utils/mockData'
 
 export default defineEventHandler(async (event) => {
     await simulateDelay(300)

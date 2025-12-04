@@ -3,7 +3,7 @@
  * Creates student invitations (Handshake)
  */
 
-import { mockWorkspaces, simulateDelay } from '~/server/utils/mockData'
+import { mockWorkspaces, simulateDelay } from '../../utils/mockData'
 
 interface InvitationRequest {
     studentEmail: string
@@ -13,7 +13,7 @@ interface InvitationRequest {
 }
 
 export default defineEventHandler(async (event) => {
-    await simulateDelay(400)
+    await simulateDelay(50)
 
     try {
         const body = await readBody<InvitationRequest>(event)

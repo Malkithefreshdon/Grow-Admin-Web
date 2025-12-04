@@ -7,7 +7,7 @@ import {
     mockDashboardMetrics,
     mockProgressionData,
     simulateDelay
-} from '~/server/utils/mockData'
+} from '../../utils/mockData'
 
 export default defineEventHandler(async (event) => {
     await simulateDelay(350)

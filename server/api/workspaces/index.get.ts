@@ -3,7 +3,7 @@
  * Returns all workspaces for the current user
  */
 
-import { mockWorkspaces, simulateDelay } from '~/server/utils/mockData'
+import { mockWorkspaces, simulateDelay } from '../../utils/mockData'
 
 export default defineEventHandler(async (event) => {
     await simulateDelay(300)

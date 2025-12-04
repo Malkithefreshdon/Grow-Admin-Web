@@ -3,7 +3,7 @@
  * Returns available lessons with optional filtering
  */
 
-import { mockLessons, getFilteredLessons, simulateDelay } from '~/server/utils/mockData'
+import { mockLessons, getFilteredLessons, simulateDelay } from '../../utils/mockData'
 
 export default defineEventHandler(async (event) => {
     await simulateDelay(300)

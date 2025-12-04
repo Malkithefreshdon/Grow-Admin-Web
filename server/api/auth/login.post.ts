@@ -3,7 +3,7 @@
  * Simulates Keycloak authentication
  */
 
-import { mockUsers, simulateDelay } from '~/server/utils/mockData'
+import { mockUsers, simulateDelay } from '../../utils/mockData'
 
 interface LoginRequest {
     email: string
@@ -12,7 +12,7 @@ interface LoginRequest {
 
 export default defineEventHandler(async (event) => {
     // Simulate network delay
-    await simulateDelay(500)
+    await simulateDelay(50)
 
     try {
         const body = await readBody<LoginRequest>(event)

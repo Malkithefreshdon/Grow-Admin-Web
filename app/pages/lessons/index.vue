@@ -13,7 +13,7 @@ const searchQuery = ref('')
 
 const { data: lessonsData, pending } = await useFetch('/api/lessons', {
   query: computed(() => ({
-    competency: competencyFilter.value || undefined,
+    competency: competencyFilter.value && competencyFilter.value !== '__all__' ? competencyFilter.value : undefined,
   })),
 })
 
@@ -123,7 +123,7 @@ const competencyLabels: Record<string, string> = {
           <SelectValue placeholder="Toutes les compétences" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="">Toutes les compétences</SelectItem>
+          <SelectItem value="__all__">Toutes les compétences</SelectItem>
           <SelectItem value="factorisation">Factorisation</SelectItem>
           <SelectItem value="vectors">Vecteurs</SelectItem>
           <SelectItem value="variations">Variations</SelectItem>
